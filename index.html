@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captura de Câmera Pro</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        video {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 10px;
+            background: #000;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        #start-btn { background-color: #28a745; color: white; }
+        #snap-btn { background-color: #007bff; color: white; }
+        
+        button:hover { opacity: 0.8; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        #canvas {
+            display: none; /* Oculto, usado apenas para processar a foto */
+        }
+
+        .gallery {
+            margin-top: 20px;
+        }
+
+        img {
+            max-width: 200px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Acesso à Câmera</h2>
+    <video id="video" autoplay playsinline></video>
+    
+    <div class="controls">
+        <button id="start-btn">Ligar Câmera</button>
+        <button id="snap-btn" disabled>Tirar Foto</button>
+    </div>
+
+    <canvas id="canvas" width="640" height="480"></canvas>
+
+    <div class="gallery">
+        <h3>Sua Captura:</h3>
+        <div id="photo-output">Nenhuma foto tirada.</div>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const startBtn = document.getElementById('start-btn');
+    const snapBtn = document.getElementById('snap-btn');
+    const photoOutput = document.getElementById('photo-output');
+
+    // Função para iniciar a câmera
+    startBtn.addEventListener('click', async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: "user" }, // "user" para frontal, "environment" para traseira
+                audio: false 
+            });
+            video.srcObject = stream;
+            startBtn.disabled = true;
+            snapBtn.disabled = false;
+        } catch (err) {
+            alert("Erro ao acessar a câmera: " + err.message);
+        }
+    });
+
+    // Função para tirar a foto
+    snapBtn.addEventListener('click', () => {
+        const context = canvas.getContext('2d');
+        // Desenha o frame atual do vídeo no canvas
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Converte o desenho para uma imagem real (base64)
+        const dataURL = canvas.toDataURL('image/png');
+        
+        // Exibe a imagem na tela
+        photoOutput.innerHTML = `<img src="${dataURL}" alt="Captura">`;
+        
+        // Opcional: Criar link de download automático
+        const link = document.createElement('a');
+        link.href = dataURL;
+        link.download = 'minha-foto.png';
+        // link.click(); // Descomente para baixar assim que clicar
+    });
+</script>
+
+</body>
+</html>
